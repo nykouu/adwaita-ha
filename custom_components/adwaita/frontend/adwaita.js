@@ -22,6 +22,19 @@ document.head.append(fonts);
 
 const ROUND = `:host { --ha-picture-border-radius: 50%; }`;
 const HEADER = (where) => `${where} { --mdc-icon-size: var(--adw-header-icon, 24px); }`;
+// black or white, whichever reads better on a color
+const ON = (color) => `oklab(from ${color} clamp(0, (0.71 - l) * 1000, 1) 0 0)`;
+// the big upright controls in a device's details
+const UPRIGHT = `
+    :host(:not(#a)) :is(ha-control-slider, ha-control-switch, ha-control-select) {
+      max-height: 300px; --control-slider-thickness: 120px; --control-switch-thickness: 120px; --control-select-thickness: 120px;
+      --control-slider-border-radius: 18px; --control-switch-border-radius: 18px; --control-select-border-radius: 18px;
+    }
+    :host(:not(#a)) .buttons { width: 120px; max-height: 300px; padding: 0; --control-button-border-radius: 18px; }
+    :host(:not(#a)) .buttons ha-control-button { --control-button-border-radius: 18px; }
+    :host(:not(#a)) .buttons ha-control-button.active { --control-button-icon-color: ${ON("var(--color)")}; }`;
+const GREY_TRACK = `${UPRIGHT}
+    :host(:not(#a)) ha-control-slider { --control-slider-background: var(--primary-text-color) !important; --control-slider-background-opacity: .15; }`;
 const ROW_FIELD = `:host(:not(#a)) ha-input { flex: 1; width: auto; min-width: 0; }`;
 const CARD_TITLE = `:host(:not(#a)) .card-header { font-size: var(--ha-font-size-m); font-weight: 700; letter-spacing: 0; }`;
 // a header in three columns, so the title sits in the middle of the bar
@@ -98,11 +111,61 @@ const STYLES = {
       background-color: var(--adw-toggle-bg); color: var(--adw-toggle-fg);
       box-shadow: 0 1px 3px 1px rgba(0,0,6,.07), 0 2px 6px 2px rgba(0,0,6,.03);
     }`,
+  // a device's details
+  "ha-more-info-state-header": `
+    :host(:not(#a)) .state { font-size: 24px; font-weight: 800; line-height: 32px; font-feature-settings: "tnum"; }
+    :host(:not(#a)) .last-changed { font-size: var(--ha-font-size-m); font-weight: 400; letter-spacing: 0; color: var(--secondary-text-color); padding: 0; }`,
+  "ha-state-control-light-brightness": GREY_TRACK,
+  "ha-state-control-fan-speed": GREY_TRACK,
+  "ha-state-control-valve-position": GREY_TRACK,
+  "light-color-temp-picker": UPRIGHT,
+  "ha-state-control-toggle": UPRIGHT,
+  "ha-state-control-lock-toggle": UPRIGHT,
+  "ha-state-control-valve-toggle": UPRIGHT,
+  "ha-state-control-alarm_control_panel-modes": UPRIGHT,
+  "ha-control-switch": `
+    :host(:not(#a)[vertical]) .switch .background { background-color: var(--primary-text-color); opacity: .15; }
+    :host(:not(#a)[vertical]) .switch .button { color: ${ON("var(--control-switch-off-color)")}; }
+    :host(:not(#a)[vertical]) .switch[checked] .button { color: ${ON("var(--control-switch-on-color)")}; }
+    :host(:not(#a)[vertical]) .switch:not([disabled]):hover .background { opacity: .2; }`,
+  // round buttons side by side; the one in use is darker
+  "ha-icon-button-group": `
+    :host(:not(#a)) { height: 44px; background: none; border-radius: 0; gap: 12px; }
+    :host(:not(#a)) .thumb { top: 0; width: 44px; height: 44px; margin-left: -2px; background-color: color-mix(in srgb, var(--primary-text-color) 22%, transparent); }
+    :host(:not(#a)) .thumb.border-only { border-color: var(--primary-color); background: none; }
+    :host(:not(#a)) ::slotted(.separator) { display: none; }
+    :host(:not(#a)) ::slotted(:is(ha-icon-button, ha-icon-button-toggle)) {
+      --ha-icon-button-size: 44px; --mdc-icon-size: 20px; border-radius: 50%;
+      background: color-mix(in srgb, var(--primary-text-color) 10%, transparent);
+    }`,
+  "ha-icon-button-toggle": `
+    :host(:not(#a)[selected]) ha-button::part(base) { color: inherit; }`,
+  "more-info-light": `
+    :host(:not(#a)[adw-on]) ha-icon-button-group > ha-icon-button:first-child { background: var(--primary-color); color: var(--text-primary-color); }
+    :host(:not(#a)) ha-more-info-light-favorite-colors { --ha-favorite-color-button-size: 34px; }`,
+  "ha-more-info-favorites": `
+    :host(:not(#a)) .container { gap: 12px; }
+    :host(:not(#a)) ha-control-button.active { --control-button-background-opacity: 1; --control-button-icon-color: ${ON("var(--favorite-item-active-background-color, var(--primary-color))")}; }`,
+  "ha-control-select-menu": `:host { --control-select-menu-background-color: var(--primary-text-color); --control-select-menu-background-opacity: .1; }`,
+  "ha-more-info-cover-buttons": `
+    :host(:not(#a)) ha-control-button { height: 56px; --control-button-border-radius: 12px; }`,
+  "ha-state-control-cover": `
+    :host(:not(#a)) .control { border-radius: 24px; --cover-drawing-frame: color-mix(in srgb, var(--primary-text-color) 15%, var(--ha-dialog-surface-background)); }`,
+  "more-info-lock": `
+    :host(:not(#a)) .open-button:not(.confirm) { --control-button-background-color: var(--primary-text-color); }
+    :host(:not(#a)) .open-button.confirm { --control-button-background-opacity: .3; }
+    :host(:not(#a)) .open-button { height: 40px; --control-button-border-radius: 9px; }
+    :host(:not(#a)) .open-done { line-height: 40px; margin: 0; }`,
   // titles inside cards
   "ha-card": `
     :host(:not(#a)) .card-header, :host(:not(#a)) ::slotted(.card-header) { font-size: var(--ha-font-size-m); font-weight: 700; letter-spacing: 0; line-height: 24px; padding: 12px 16px; }`,
-  // AdwScale: a 6 px trough with a 24 x 18 px knob (the big upright sliders stay)
+  // AdwScale: a 6 px trough with a 24 x 18 px knob (upright: a filled column with a short grip)
   "ha-control-slider": `
+    :host(:not(#a)[vertical]) .container { --handle-size: 5px; --handle-margin: 9px; }
+    :host(:not(#a)[vertical]) .slider .slider-track-bar { border-radius: 0; }
+    :host(:not(#a)[vertical]) .slider .slider-track-bar::after {
+      width: 36px; background-color: oklab(from var(--control-slider-color) clamp(0, (0.71 - l) * 1000, 1) 0 0 / .6);
+    }
     :host(:not([vertical])) .slider { overflow: visible; }
     :host(:not([vertical])) .slider:not(:has(.slider-track-cursor)) .slider-track-background {
       top: calc(50% - 3px); height: 6px; border-radius: 3px; opacity: 1;
@@ -121,6 +184,9 @@ const STYLES = {
     }`,
   // AdwToggleGroup
   "ha-control-select": `
+    :host(:not(#a)[vertical]) .container { padding: 6px; }
+    :host(:not(#a)[vertical]) .option.selected { color: ${ON("var(--control-select-color)")}; }
+    :host(:not(#a)[vertical]) .container::before { background: var(--primary-text-color); opacity: .15; }
     :host(:not([vertical])) .container { padding: 3px; }
     :host(:not([vertical])) .container::before { background: var(--primary-text-color); opacity: .1; border-radius: 9px; }
     :host(:not([vertical])) .option, :host(:not([vertical])) .option::before { border-radius: 6px; }
@@ -158,8 +224,10 @@ const STYLES = {
     .addon:not(.bottom) { flex-direction: row; padding: 0; }
     .value .unit { font-size: .4em; line-height: 1.6; font-weight: 700; margin-inline-start: 2px; }`,
   "ha-control-button": `
-    .button:not(:disabled)::before { background-color: var(--primary-text-color); opacity: .1; }
-    .button:not(:disabled):hover::before { opacity: .15; }`,
+    /* only the defaults: a button with a color of its own keeps it */
+    :host { --control-button-background-color: var(--primary-text-color); --control-button-background-opacity: .1; }
+    .button::before { z-index: -1; } /* a solid fill must not cover a plain text label */
+    .button:not(:disabled):hover::before { opacity: calc(var(--control-button-background-opacity) + .05); }`,
   // tiles: every icon sits on a circle, also those that cannot be pressed
   "ha-tile-icon": `
     .container:not(.background):not(:has(img))::before {
@@ -328,6 +396,17 @@ customElements.whenDefined("hui-tile-card").then((cls) => {
   catchUp();
 });
 
+// the light's power button shows whether it is on
+customElements.whenDefined("more-info-light").then((cls) => {
+  const updated = cls.prototype.updated;
+  cls.prototype.updated = function (changed) {
+    updated?.call(this, changed);
+    this.toggleAttribute("adw-on", this.stateObj?.state === "on");
+  };
+  // the one that was opened first is drawn already
+  for (const el of everyElement(document)) if (el.localName === "more-info-light") el.requestUpdate();
+});
+
 /*
  * Icons. Every icon ends up in ha-svg-icon as a Material drawing; that drawing is
  * the key to GNOME's. Theirs fill a 16 px frame, so they get the margin Material
@@ -335,7 +414,12 @@ customElements.whenDefined("hui-tile-card").then((cls) => {
  */
 let icons;
 let iconsOn = false;
-const swapped = (el) => iconsOn && icons && !el.viewBox && !el.secondaryPath && icons.get(el.path);
+// GNOME's menu is a sidebar button; Home Assistant also draws a valve's position with it
+const isMenu = (el) => el.path?.startsWith("M3,6H21V8H3V6M3,11");
+const swapped = (el) =>
+  iconsOn && icons && !el.viewBox && !el.secondaryPath &&
+  !(isMenu(el) && !["ha-icon-button", "ha-menu-button", "ha-button"].includes(el.getRootNode().host?.localName)) &&
+  icons.get(el.path);
 customElements.whenDefined("ha-svg-icon").then((cls) => {
   const render = cls.prototype.render;
   cls.prototype.render = function () {

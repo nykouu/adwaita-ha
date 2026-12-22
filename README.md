@@ -143,7 +143,7 @@ climate mode feature.
 Raise `version` in `manifest.json` with every change to the frontend folder:
 it is part of the files' address, so browsers fetch the new ones.
 
-For a release, tag it with the `version` of `manifest.json`, such as `v1.2.0`:
+For a release, tag it with the `version` of `manifest.json`, such as `v1.3.0`:
 the Marketplace shows the tag of the latest GitHub release.
 
 Tested on Home Assistant 2026.12.3 with card-mod 4.2.1 in Chromium.
