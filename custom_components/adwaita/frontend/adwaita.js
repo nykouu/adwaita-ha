@@ -4,7 +4,7 @@
  *  - gives each theme its own accent until one is picked under
  *    profile > Theme > Custom colors
  *  - styles a few components from the inside (sliders, the thermostat dial,
- *    segmented buttons, the quick toggles' press area, the settings list)
+ *    segmented buttons, fields, tabs, headers, the quick toggles' press area)
  *  - draws GNOME's symbolic icons in place of the Material ones it has a match for
  * Everything but the fonts is off unless the selected theme sets `adwaita-theme`.
  */
@@ -22,7 +22,85 @@ document.head.append(fonts);
 
 const ROUND = `:host { --ha-picture-border-radius: 50%; }`;
 const HEADER = (where) => `${where} { --mdc-icon-size: var(--adw-header-icon, 24px); }`;
+const ROW_FIELD = `:host(:not(#a)) ha-input { flex: 1; width: auto; min-width: 0; }`;
+const CARD_TITLE = `:host(:not(#a)) .card-header { font-size: var(--ha-font-size-m); font-weight: 700; letter-spacing: 0; }`;
+// a header in three columns, so the title sits in the middle of the bar
+const COLUMNS = "display: grid; grid-template-columns: minmax(min-content, 1fr) minmax(0, auto) minmax(min-content, 1fr)";
+const TITLE = "font-size: var(--ha-font-size-m); font-weight: 700; text-align: center";
+const FOCUS = "outline: 2px solid color-mix(in srgb, var(--primary-color) 50%, transparent); outline-offset: -2px";
+const INVALID = "outline: 2px solid color-mix(in srgb, var(--error-color) 60%, transparent); outline-offset: -2px";
+const FIELD = `
+    :host(:not(#a)[appearance="material"]) wa-input::part(base) { border-radius: var(--adw-field-radius, 9px); }
+    :host(:not(#a)[appearance="material"]) wa-input::part(base)::after { display: none; }
+    :host(:not(#a)[appearance="material"]) wa-input.no-label::part(base) { height: var(--adw-field-height, 40px); padding: 0 12px; }
+    :host(:not(#a):focus-within) wa-input::part(base) { ${FOCUS}; }
+    :host(:not(#a)) wa-input.invalid:not([disabled])::part(base) { ${INVALID}; }`;
+const APP_BAR = `
+    ${HEADER(".row")}
+    .top-app-bar { background-color: var(--adw-header-bg); }
+    .top-app-bar.scrolled:not(.pane-header) { box-shadow: none; }
+    .title { ${TITLE}; }
+    .title ::slotted(*) { font-size: inherit !important; font-weight: inherit !important; }
+    .top-app-bar:not(.pane-header) .row:not(:has(.center)) { ${COLUMNS}; }
+    .top-app-bar:not(.pane-header) .row:not(:has(.center)) #navigation { display: contents; }
+    .top-app-bar:not(.pane-header) .row:not(:has(.center)) slot[name="navigationIcon"] { display: flex; grid-column: 1; padding-inline-start: 12px; }
+    .top-app-bar:not(.pane-header) .row:not(:has(.center)) .title { grid-column: 2; padding: 0; }
+    .top-app-bar:not(.pane-header) .row:not(:has(.center)) #actions { grid-column: 3; }`;
+// Everything here outranks Home Assistant's own rules through :host(:not(#a)).
 const STYLES = {
+  // fields: a rounded box, and a ring instead of a line while in use
+  "ha-input": FIELD,
+  "ha-input-search": FIELD,
+  "hui-text-entity-row": ROW_FIELD,
+  "hui-input-text-entity-row": ROW_FIELD,
+  // its label clips letters like g and p otherwise
+  "ha-panel-todo": `:host(:not(#a)) ha-dropdown ha-button div { line-height: 1.4; }`,
+  "ha-textarea": `
+    :host(:not(#a)) wa-textarea::part(base) { border-radius: 9px; }
+    :host(:not(#a)) wa-textarea::part(base)::after { display: none; }
+    :host(:not(#a):is(:focus-within, [focused])) wa-textarea::part(base) { ${FOCUS}; }
+    :host(:not(#a)) wa-textarea.invalid:not([disabled])::part(base) { ${INVALID}; }`,
+  "ha-picker-field": `
+    :host(:not(#a)) .field { border-radius: 9px; }
+    :host(:not(#a)) .field::after { display: none; }
+    :host(:not(#a)) .field:focus-within { ${FOCUS}; }
+    :host(:not(#a)[invalid]) .field { ${INVALID}; }`,
+  "ha-base-time-input": `
+    :host(:not(#a)) .time-input-wrap { --adw-field-radius: 0; --adw-field-height: 56px; border-radius: 9px; padding-right: 0; }
+    :host(:not(#a)) :is(.time-separator, .sign, .sign-divider, ha-icon-button) { border-bottom: 0; }`,
+  "system-log-card": CARD_TITLE,
+  "error-log-card": CARD_TITLE,
+  // tabs: AdwViewSwitcher
+  "ha-tab": `
+    :host(:not(#a)[active]) { color: inherit; }
+    :host(:not(#a):not([narrow])) { display: block; }
+    :host(:not(#a):not([narrow])) div { height: 34px; border: 0; border-radius: 9px; overflow: hidden; font-weight: 700; padding: 0 12px; --mdc-icon-size: 20px; transition: background 200ms ease-out; }
+    :host(:not(#a):not([narrow])) div::before, :host(:not(#a):not([narrow])) div::after { display: none; }
+    :host(:not(#a)[narrow]) div { height: calc(var(--header-height) - 7px); margin: 3px; border-radius: 9px; font-weight: 700; overflow: hidden; }
+    :host(:not(#a)[narrow]) { --mdc-icon-size: 20px; line-height: 14px; }
+    :host(:not(#a)[narrow]) ::slotted([slot="icon"]) { margin-bottom: 1px !important; }
+    :host(:not(#a)[active]) div { background: color-mix(in srgb, currentColor 10%, transparent); }`,
+  "ha-tab-group": `
+    :host(:not(#a)) { --ha-tab-indicator-color: transparent; --ha-tab-active-text-color: currentColor; --track-width: 0px; }
+    :host(:not(#a)) .tab-group-top .tabs { gap: 3px; border: 0; margin-inline: auto; width: max-content; padding-block: 3px; flex: 0 0 auto; }`,
+  "ha-tab-group-tab": `
+    :host(:not(#a)) { border-radius: 9px; font-weight: 700; opacity: 1; transition: background 200ms ease-out; }
+    :host(:not(#a)) .tab { box-sizing: border-box; height: 34px; padding: 0 12px; font-weight: 700; }
+    :host(:not(#a):hover:not([disabled])) { background: color-mix(in srgb, currentColor 7%, transparent); }
+    :host(:not(#a)[active]) { background: color-mix(in srgb, currentColor 10%, transparent); }`,
+  // AdwToggleGroup, as built from buttons
+  "ha-button-toggle-group": `
+    :host(:not(#a)) wa-button-group::part(base) { gap: 0; padding: 3px; border-radius: 9px; background: color-mix(in srgb, var(--primary-text-color) 10%, transparent); }
+    :host(:not(#a)) ha-button { --ha-button-height: 28px; --ha-button-border-radius: 6px; margin: 0; }
+    :host(:not(#a)) ha-button::part(base) { border-radius: 6px; border: 0; background-color: transparent; color: var(--primary-text-color); font-weight: 700; }
+    :host(:not(#a)) ha-button:hover::part(base) { background-color: color-mix(in srgb, var(--primary-text-color) 7%, transparent); }
+    :host(:not(#a)) ha-button[appearance="accent"]::part(base) {
+      background-color: var(--adw-toggle-bg); color: var(--adw-toggle-fg);
+      box-shadow: 0 1px 3px 1px rgba(0,0,6,.07), 0 2px 6px 2px rgba(0,0,6,.03);
+    }`,
+  // titles inside cards
+  "ha-card": `
+    :host(:not(#a)) .card-header, :host(:not(#a)) ::slotted(.card-header) { font-size: var(--ha-font-size-m); font-weight: 700; letter-spacing: 0; line-height: 24px; padding: 12px 16px; }`,
   // AdwScale: a 6 px trough with a 24 x 18 px knob (the big upright sliders stay)
   "ha-control-slider": `
     :host(:not([vertical])) .slider { overflow: visible; }
@@ -85,7 +163,7 @@ const STYLES = {
   // tiles: every icon sits on a circle, also those that cannot be pressed
   "ha-tile-icon": `
     .container:not(.background):not(:has(img))::before {
-      content: ""; position: absolute; inset: 0; border-radius: inherit;
+      content: var(--adw-tile-circle, ""); position: absolute; inset: 0; border-radius: inherit;
       background-color: var(--tile-icon-color); opacity: var(--tile-icon-opacity);
     }
     /* quick toggles: the icon's press area covers the pill up to the arrow */
@@ -102,10 +180,37 @@ const STYLES = {
   "ha-badge": ROUND,
   // headers: with GNOME's icons on, 20 px boxes give their own 16 px symbols
   "hui-root": HEADER(".toolbar"),
-  "ha-top-app-bar-fixed": HEADER(".row"),
-  "hass-subpage": HEADER(".toolbar"),
-  "hass-tabs-subpage": HEADER(".toolbar"),
-  "ha-dialog-header": HEADER(".header-navigation-icon, .header-action-items"),
+  "ha-top-app-bar-fixed": APP_BAR,
+  "ha-two-pane-top-app-bar-fixed": APP_BAR,
+  "hass-subpage": `
+    ${HEADER(".toolbar")}
+    :host(:not(#a)) .toolbar { background-color: var(--adw-header-bg); }
+    :host(:not(#a)) .toolbar-content { ${COLUMNS}; padding: 0 12px; }
+    :host(:not(#a)) .toolbar-content > :first-child { grid-column: 1; justify-self: start; color: inherit; }
+    :host(:not(#a)) .main-title { ${TITLE}; grid-column: 2; margin: 0; display: block; white-space: nowrap; }
+    :host(:not(#a)) slot[name="toolbar-icon"] { grid-column: 3; display: flex; align-items: center; justify-content: flex-end; }`,
+  "hass-tabs-subpage": `
+    ${HEADER(".toolbar")}
+    :host(:not(#a)) .toolbar { background-color: var(--adw-header-bg); border-bottom-color: var(--adw-header-line); color: var(--app-header-text-color); }
+    :host(:not(#a)) .toolbar-content { ${COLUMNS}; padding: 0 12px; }
+    :host(:not(#a)) .toolbar-content > :first-child { grid-column: 1; justify-self: start; margin: 0; color: inherit; }
+    :host(:not(#a)) .main-title { ${TITLE}; grid-column: 2; margin: 0; color: inherit; }
+    :host(:not(#a)) #toolbar-icon { grid-column: 3; justify-self: end; min-width: 0; }
+    :host(:not(#a)) #tabbar:not(.bottom-bar) { grid-column: 2; gap: 3px; align-items: center; }
+    :host(:not(#a)) #tabbar > a { color: inherit; border-radius: 9px; }
+    :host(:not(#a)) #tabbar:not(.bottom-bar) > a { max-width: none; flex: 0 1 auto; min-width: 0; }
+    :host(:not(#a)) #tabbar.bottom-bar { background-color: var(--adw-header-bg); border-top-color: var(--adw-header-line); padding-inline: 3px; }`,
+  "ha-dialog-header": `
+    ${HEADER(".header-navigation-icon, .header-action-items")}
+    :host(:not(#a)) .header-navigation-icon, :host(:not(#a)) .header-action-items { flex: 1 1 0; min-width: min-content; }
+    :host(:not(#a)) .header-action-items { justify-content: flex-end; }
+    :host(:not(#a)) .header-content { flex: 0 1 auto; text-align: center; }
+    :host(:not(#a)) .header-title { ${TITLE}; height: auto; line-height: 20px; }
+    :host(:not(#a)) .header-subtitle { font-size: 12px; line-height: 16px; }`,
+  "ha-dialog": `:host(:not(#a)) { --ha-dialog-header-title-font-size: var(--ha-font-size-m); --ha-dialog-header-title-font-weight: 700; --ha-dialog-header-title-line-height: 20px; }`,
+  "ha-more-info-dialog": `
+    :host(:not(#a)) .title { align-items: center; text-align: center; }
+    :host(:not(#a)) .title .main { font-size: var(--ha-font-size-m); font-weight: 700; line-height: 20px; }`,
   "hui-thermostat-card": HEADER(".more-info"),
   // settings: plain symbols in a boxed list
   "ha-config-navigation-list": `

@@ -177,6 +177,12 @@ Breeze Dark:
     :host(.type-tile) ha-tile-icon[data-domain="lock"][data-state="locked"] ha-state-icon {
       color: oklab(from var(--tile-icon-color) clamp(0, (0.71 - l) * 1000, 1) 0 0 / clamp(0.8, (0.71 - l) * 1000, 1));
     }
+    /* the circle behind icons that cannot be pressed; not in adwaita.js, so white icons never lack it */
+    :host(.type-tile) ha-tile-icon:not([interactive]):not(.image) {
+      --adw-tile-circle: none;
+      border-radius: 50%;
+      background: color-mix(in srgb, var(--tile-icon-color) calc(var(--tile-icon-opacity) * 100%), transparent) content-box;
+    }
     :host(.type-tile) hui-card-features {
       --feature-color: var(--primary-color);
     }
