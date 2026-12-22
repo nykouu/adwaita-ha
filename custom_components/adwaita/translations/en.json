@@ -6,11 +6,11 @@
         "description": "Adwaita is always added. Choose a theme in your profile afterwards.",
         "data": {
           "flamingo": "Add Flamingo's themes",
-          "icons": "Use GNOME's icons"
+          "icons": "Use GNOME-style icons"
         },
         "data_description": {
           "flamingo": "34 more themes, such as Catppuccin, Nord and Gruvbox",
-          "icons": "In place of Home Assistant's own, wherever GNOME has a match and while one of these themes is selected"
+          "icons": "In place of Home Assistant's own, while one of these themes is selected"
         }
       }
     }
@@ -22,11 +22,11 @@
         "description": "Adwaita is always added. Choose a theme in your profile afterwards.",
         "data": {
           "flamingo": "Add Flamingo's themes",
-          "icons": "Use GNOME's icons"
+          "icons": "Use GNOME-style icons"
         },
         "data_description": {
           "flamingo": "34 more themes, such as Catppuccin, Nord and Gruvbox",
-          "icons": "In place of Home Assistant's own, wherever GNOME has a match and while one of these themes is selected"
+          "icons": "In place of Home Assistant's own, while one of these themes is selected"
         }
       }
     }

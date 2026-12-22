@@ -4,6 +4,9 @@ icons.js holds drawings from adwaita-icon-theme
 Commons Attribution-Share Alike 3.0 United States
 (https://creativecommons.org/licenses/by-sa/3.0/us/).
 
+The device icons (tools/devices in the repository) are drawn for this theme in the
+style of that set, and available under the same licenses.
+
 Changed here: each icon's shapes are joined into one or two paths, in one color.
 tools/icons.py and tools/icons.txt in the repository do this.
 

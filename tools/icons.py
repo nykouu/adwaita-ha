@@ -1,6 +1,8 @@
 #!/usr/bin/env python3
 """Builds custom_components/adwaita/frontend/icons.js from icons.txt.
 
+Icons named own/... are drawn by devices.py: run that first after changing it.
+
 Usage: icons.py path/to/adwaita-icon-theme path/to/@mdi/js
 """
 import json, pathlib, re, sys
@@ -10,6 +12,8 @@ HERE = pathlib.Path(__file__).parent
 theme, mdi = map(pathlib.Path, sys.argv[1:3])
 MDI = dict(re.findall(r'export var (mdi\w+) = "([^"]+)"', (mdi / "mdi.js").read_text()))
 FILES = {p.name.removesuffix("-symbolic.svg"): p for p in (theme / "Adwaita/symbolic").glob("*/*-symbolic.svg")}
+OWN = {f"own/{p.name.removesuffix('-symbolic.svg')}": p for p in (HERE / "devices").glob("*.svg")}  # see devices.py
+FILES |= OWN
 num = lambda e, k, d=0: float(e.get(k, d))
 
 
@@ -86,9 +90,17 @@ if __name__ == "__main__":
             problems.append(f"{line}: {err}")
     draw = lambda name: "".join(("M0 0" if p[0][0] == "m" else "") + p[0] for p in shapes(ET.parse(FILES[name]).getroot()))
     weather = {state: draw(name) for state, name in WEATHER.items()}
+    # many icons share a drawing: list each once
+    drawings = []
+    numbers = {}
+    for ours, icon in out.items():
+        if icon not in drawings:
+            drawings.append(icon)
+        numbers[ours] = drawings.index(icon)
     (HERE.parent / "custom_components/adwaita/frontend/icons.js").write_text(
-        "// Built by tools/icons.py from GNOME's adwaita-icon-theme. See ICONS-LICENSE.txt.\n"
+        "// Built by tools/icons.py from GNOME's adwaita-icon-theme and tools/devices. See ICONS-LICENSE.txt.\n"
         "// Home Assistant's drawing: GNOME's, or [GNOME's, its faint part]\n"
-        f"export default new Map(Object.entries({json.dumps(out, separators=(',', ':'))}));\n"
+        f"const drawings = {json.dumps(drawings, separators=(',', ':'))};\n"
+        f"export default new Map(Object.entries({json.dumps(numbers, separators=(',', ':'))}).map(([d, i]) => [d, drawings[i]]));\n"
         f"export const weather = {json.dumps(weather, separators=(',', ':'))};\n")
     print(len(out), "icons"); print(*problems, sep="\n")
