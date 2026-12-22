@@ -35,6 +35,11 @@ const UPRIGHT = `
     :host(:not(#a)) .buttons ha-control-button.active { --control-button-icon-color: ${ON("var(--color)")}; }`;
 const GREY_TRACK = `${UPRIGHT}
     :host(:not(#a)) ha-control-slider { --control-slider-background: var(--primary-text-color) !important; --control-slider-background-opacity: .15; }`;
+// partly cloudy has a day and a night drawing, so it is told apart here
+const WEATHER_ICON = `
+    :host(:not(#a)) svg:has(> .cloud-back):is(:has(> .sun), :has(> .moon)) { background: var(--adw-weather, none); mask: var(--adw-weather-day) center / contain no-repeat; }
+    :host(:not(#a)) svg:has(> .cloud-back):has(> .moon) { mask-image: var(--adw-weather-night); }
+    :host(:not(#a)) svg:has(> .cloud-back):is(:has(> .sun), :has(> .moon)) > * { opacity: var(--adw-weather-stock, 1); }`;
 const ROW_FIELD = `:host(:not(#a)) ha-input { flex: 1; width: auto; min-width: 0; }`;
 const CARD_TITLE = `:host(:not(#a)) .card-header { font-size: var(--ha-font-size-m); font-weight: 700; letter-spacing: 0; }`;
 // a header in three columns, so the title sits in the middle of the bar
@@ -156,6 +161,28 @@ const STYLES = {
     :host(:not(#a)) .open-button.confirm { --control-button-background-opacity: .3; }
     :host(:not(#a)) .open-button { height: 40px; --control-button-border-radius: 9px; }
     :host(:not(#a)) .open-done { line-height: 40px; margin: 0; }`,
+  "more-info-media_player": `
+    :host(:not(#a)) .cover-image { border-radius: 24px; }
+    @media (max-height: 750px) { :host(:not(#a)) .cover-image { border-radius: 12px; } }`,
+  // the gauge: a thinner arc with round ends, and a knob for a needle
+  "ha-gauge": `
+    :host(:not(#a)) svg.gauge { overflow: visible; }
+    :host(:not(#a)) :is(.levels-base, .level, .value) { stroke-width: 9; }
+    :host(:not(#a)) .levels-base { stroke: color-mix(in srgb, var(--primary-text-color) 15%, transparent); stroke-linecap: round; }
+    :host(:not(#a)) :is(.value, .levels-base + .level, .level:has(+ .needle)) { stroke-linecap: round !important; }
+    :host(:not(#a)) .needle {
+      d: path("M-46.5 0a6.5 6.5 0 1 0 13 0a6.5 6.5 0 1 0-13 0z"); fill: var(--adw-knob); stroke: rgba(0,0,6,.2); stroke-width: .5;
+    }
+    :host(:not(#a)) .value-text { font-weight: 800; }`,
+  // weather: GNOME's symbols, see applyWeather
+  "hui-weather-forecast-card": `${WEATHER_ICON}
+    :host(:not(#a)) .state, :host(:not(#a)) .temp-attribute .temp { font-size: 24px; font-weight: 800; }
+    :host(:not(#a)) .temp-attribute .temp span { font-size: 14px; top: 3px; }
+    :host(:not(#a)) .forecast .temp { font-size: var(--ha-font-size-m); }`,
+  "more-info-weather": `${WEATHER_ICON}
+    :host(:not(#a)) .state, :host(:not(#a)) .temp-attribute .temp { font-size: 24px; font-weight: 800; }
+    :host(:not(#a)) .temp-attribute .temp span { font-size: 14px; top: 3px; }`,
+  "hui-weather-entity-row": WEATHER_ICON,
   // titles inside cards
   "ha-card": `
     :host(:not(#a)) .card-header, :host(:not(#a)) ::slotted(.card-header) { font-size: var(--ha-font-size-m); font-weight: 700; letter-spacing: 0; line-height: 24px; padding: 12px 16px; }`,
@@ -275,9 +302,14 @@ const STYLES = {
     :host(:not(#a)) .header-content { flex: 0 1 auto; text-align: center; }
     :host(:not(#a)) .header-title { ${TITLE}; height: auto; line-height: 20px; }
     :host(:not(#a)) .header-subtitle { font-size: 12px; line-height: 16px; }`,
+  // a pop-up's close button: a small circle, with the larger press area it had
+  "ha-icon-button": `
+    :host([adw-close]:is([slot$="avigationIcon"], [slot$="ctionItems"], [data-dialog="close"])) ha-button::after { inset: calc(50% - 12px); opacity: .1; }
+    :host([adw-close]:is([slot$="avigationIcon"], [slot$="ctionItems"], [data-dialog="close"]):hover:not([disabled])) ha-button::after { opacity: .15; }`,
   "ha-dialog": `:host(:not(#a)) { --ha-dialog-header-title-font-size: var(--ha-font-size-m); --ha-dialog-header-title-font-weight: 700; --ha-dialog-header-title-line-height: 20px; }`,
   "ha-more-info-dialog": `
-    :host(:not(#a)) .title { align-items: center; text-align: center; }
+    :host(:not(#a)) .title { align-items: center; text-align: center; margin: 0; }
+    :host(:not(#a)) .title .breadcrumb { max-width: calc(100% + 8px); margin: 0 -4px; padding: 0 4px; font-size: 12px; }
     :host(:not(#a)) .title .main { font-size: var(--ha-font-size-m); font-weight: 700; line-height: 20px; }`,
   "hui-thermostat-card": HEADER(".more-info"),
   // settings: plain symbols in a boxed list
@@ -396,16 +428,19 @@ customElements.whenDefined("hui-tile-card").then((cls) => {
   catchUp();
 });
 
-// the light's power button shows whether it is on
-customElements.whenDefined("more-info-light").then((cls) => {
-  const updated = cls.prototype.updated;
-  cls.prototype.updated = function (changed) {
-    updated?.call(this, changed);
-    this.toggleAttribute("adw-on", this.stateObj?.state === "on");
-  };
-  // the one that was opened first is drawn already
-  for (const el of everyElement(document)) if (el.localName === "more-info-light") el.requestUpdate();
-});
+// Attributes for the styles above: things a style sheet cannot see by itself
+const mark = (tag, attribute, test) =>
+  customElements.whenDefined(tag).then((cls) => {
+    const updated = cls.prototype.updated;
+    cls.prototype.updated = function (changed) {
+      updated?.call(this, changed);
+      this.toggleAttribute(attribute, test(this));
+    };
+    // those that are drawn already
+    for (const el of everyElement(document)) if (el.localName === tag) el.requestUpdate();
+  });
+mark("more-info-light", "adw-on", (el) => el.stateObj?.state === "on");
+mark("ha-icon-button", "adw-close", (el) => el.path === "M19,6.41L17.59,5L12,10.59L6.41,5L5,6.41L10.59,12L5,17.59L6.41,19L12,13.41L17.59,19L19,17.59L13.41,12L19,6.41Z");
 
 /*
  * Icons. Every icon ends up in ha-svg-icon as a Material drawing; that drawing is
@@ -413,7 +448,26 @@ customElements.whenDefined("more-info-light").then((cls) => {
  * icons have built in.
  */
 let icons;
+let weather;
 let iconsOn = false;
+// The weather card draws in color, but takes a picture per state from the theme
+const weatherSheet = new CSSStyleSheet();
+document.adoptedStyleSheets = [...document.adoptedStyleSheets, weatherSheet];
+let weatherShown = "";
+const applyWeather = (color) => {
+  const key = iconsOn && weather ? color : "";
+  if (key === weatherShown) return;
+  weatherShown = key;
+  const picture = (d) =>
+    `url("data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="-1 -1 18 18"><path fill="${color}" d="${d}"/></svg>`)}")`;
+  weatherSheet.replaceSync(
+    key &&
+      `html:root{--adw-weather:${color};--adw-weather-stock:0;--adw-weather-day:${picture(weather.partlycloudy)};--adw-weather-night:${picture(weather["partlycloudy-night"])};` +
+        Object.entries(weather).filter(([state]) => !state.startsWith("partly")).map(([state, d]) => `--weather-icon-${state}:${picture(d)};`).join("") +
+        "}"
+  );
+  for (const el of everyElement(document)) if (/weather/.test(el.localName)) el.requestUpdate?.();
+};
 // GNOME's menu is a sidebar button; Home Assistant also draws a valve's position with it
 const isMenu = (el) => el.path?.startsWith("M3,6H21V8H3V6M3,11");
 const swapped = (el) =>
@@ -429,10 +483,11 @@ customElements.whenDefined("ha-svg-icon").then((cls) => {
     return render.call({ path, secondaryPath, viewBox: "-2 -2 20 20" });
   };
 });
-const applyIcons = async (wanted) => {
-  if (wanted === iconsOn) return;
+const applyIcons = async (wanted, color) => {
+  if (wanted === iconsOn) return applyWeather(color);
   iconsOn = wanted;
-  if (wanted && !icons) icons = (await import(`${base}icons.js`)).default;
+  if (wanted && !icons) ({ default: icons, weather } = await import(`${base}icons.js`));
+  applyWeather(getComputedStyle(root).getPropertyValue("--primary-text-color").trim());
   for (const el of everyElement(document)) if (el.localName === "ha-svg-icon") el.requestUpdate?.();
 };
 
@@ -441,7 +496,7 @@ const update = () => {
   const style = getComputedStyle(root);
   on = style.getPropertyValue("--adwaita-theme").trim() === "1";
   applyAccent(on, style.getPropertyValue("--adw-accent").trim());
-  applyIcons(on && style.getPropertyValue("--adwaita-icons").trim() === "1");
+  applyIcons(on && style.getPropertyValue("--adwaita-icons").trim() === "1", style.getPropertyValue("--primary-text-color").trim());
   for (const sheet of sheets.values()) sheet.disabled = !on;
 };
 update();

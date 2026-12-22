@@ -47,6 +47,12 @@ def mode(bg,fg,header,hfg,side,sfg,card,cfg,dialog,acc,afg,hues,dark,tog,togfg,h
      "error-color":hues["red"],"warning-color":hues["orange"],"success-color":hues["green"],"info-color":hues["blue"],
      "state-inactive-color":dim,"state-icon-color":fg,"state-cover-active-color":st["cover"],"state-lock-locked-color":st["safe"],"state-light-active-color":st["light"],"state-climate-heat-color":st["heat"],
      **{"state-%s-color"%k:"var(--primary-color)" for k in("switch-active","input_boolean-active","media_player-active","fan-active","climate-cool","active","vacuum-active","humidifier-on")}})
+    # charts: the theme's accent first, then its other colors, none twice
+    graph=list(dict.fromkeys([acc,*(hues[n] for n in ("blue","orange","green","purple","red","teal","yellow","pink"))]))
+    apart=[]
+    for c in graph:
+        if all(sum((x-y)**2 for x,y in zip(rgb(c),rgb(o)))>1600 for o in apart): apart.append(c)
+    V.update({f"graph-color-{i+1}":c for i,c in enumerate(apart)})
     sh=.2 if dark else .07
     V["ha-card-box-shadow"]="0 0 0 1px rgba(0,0,6,.03), 0 1px 3px 1px rgba(0,0,6,.07), 0 2px 6px 2px rgba(0,0,6,.03)"
     return V

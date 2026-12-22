@@ -13,6 +13,16 @@ FILES = {p.name.removesuffix("-symbolic.svg"): p for p in (theme / "Adwaita/symb
 num = lambda e, k, d=0: float(e.get(k, d))
 
 
+# Home Assistant's weather states, for the weather card's own drawings
+WEATHER = {
+    "sunny": "weather-clear", "clear-night": "weather-clear-night", "cloudy": "weather-overcast",
+    "partlycloudy": "weather-few-clouds", "partlycloudy-night": "weather-few-clouds-night", "fog": "weather-fog",
+    "rainy": "weather-showers-scattered", "pouring": "weather-showers", "hail": "weather-showers",
+    "snowy": "weather-snow", "snowy-rainy": "weather-snow", "lightning": "weather-storm",
+    "lightning-rainy": "weather-storm", "windy": "weather-windy", "windy-variant": "weather-windy",
+}
+
+
 def shapes(e, drawn=True):
     """The [path, opacity] pairs of a drawing; fails on what it cannot carry over."""
     tag = e.tag.split("}")[-1]
@@ -74,8 +84,11 @@ if __name__ == "__main__":
             out[MDI[key]] = icon if len(icon) > 1 else icon[0]
         except ValueError as err:
             problems.append(f"{line}: {err}")
+    draw = lambda name: "".join(("M0 0" if p[0][0] == "m" else "") + p[0] for p in shapes(ET.parse(FILES[name]).getroot()))
+    weather = {state: draw(name) for state, name in WEATHER.items()}
     (HERE.parent / "custom_components/adwaita/frontend/icons.js").write_text(
         "// Built by tools/icons.py from GNOME's adwaita-icon-theme. See ICONS-LICENSE.txt.\n"
         "// Home Assistant's drawing: GNOME's, or [GNOME's, its faint part]\n"
-        f"export default new Map(Object.entries({json.dumps(out, separators=(',', ':'))}));\n")
+        f"export default new Map(Object.entries({json.dumps(out, separators=(',', ':'))}));\n"
+        f"export const weather = {json.dumps(weather, separators=(',', ':'))};\n")
     print(len(out), "icons"); print(*problems, sep="\n")
