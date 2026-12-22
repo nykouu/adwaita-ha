@@ -1,0 +1,30 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Adwaita themes",
+        "description": "Adwaita is always added. Choose a theme in your profile afterwards.",
+        "data": {
+          "flamingo": "Add Flamingo's themes"
+        },
+        "data_description": {
+          "flamingo": "34 more themes, such as Catppuccin, Nord and Gruvbox"
+        }
+      }
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Adwaita themes",
+        "description": "Adwaita is always added. Choose a theme in your profile afterwards.",
+        "data": {
+          "flamingo": "Add Flamingo's themes"
+        },
+        "data_description": {
+          "flamingo": "34 more themes, such as Catppuccin, Nord and Gruvbox"
+        }
+      }
+    }
+  }
+}

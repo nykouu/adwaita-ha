@@ -1,0 +1,14 @@
+{
+  "domain": "adwaita",
+  "name": "Adwaita",
+  "codeowners": ["@nykouu"],
+  "config_flow": true,
+  "dependencies": ["frontend", "http"],
+  "documentation": "https://github.com/nykouu/adwaita-ha",
+  "integration_type": "service",
+  "iot_class": "calculated",
+  "issue_tracker": "https://github.com/nykouu/adwaita-ha/issues",
+  "requirements": [],
+  "single_config_entry": true,
+  "version": "1.0.0"
+}

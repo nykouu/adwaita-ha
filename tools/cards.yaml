@@ -1,0 +1,191 @@
+  # ---- card-mod: cards ------------------------------------------------------
+  card-mod-card: |
+    /* Tiles: a filled circle while active, a grey one otherwise */
+    :host(.type-tile) {
+      --ha-tile-info-primary-font-weight: 700;
+      --ha-tile-info-primary-letter-spacing: 0;
+      --ha-tile-info-secondary-letter-spacing: 0;
+      --ha-tile-info-secondary-color: var(--secondary-text-color);
+    }
+    :host(.type-tile) ha-tile-icon {
+      --tile-icon-color: var(--primary-text-color);
+      --tile-icon-opacity: 0.1;
+      --tile-icon-hover-opacity: 0.15;
+      --mdc-icon-size: 20px;
+    }
+    :host(.type-tile) ha-card.active ha-tile-icon {
+      --tile-icon-color: var(--tile-color);
+      --tile-icon-opacity: 1;
+      --tile-icon-hover-opacity: 0.88;
+    }
+    :host(.type-tile) ha-tile-icon[data-domain="lock"][data-state="locked"] {
+      --tile-icon-color: var(--state-lock-locked-color);
+      --tile-icon-opacity: 1;
+      --tile-icon-hover-opacity: 0.88;
+    }
+    :host(.type-tile) ha-card.active ha-tile-icon ha-state-icon,
+    :host(.type-tile) ha-tile-icon[data-domain="lock"][data-state="locked"] ha-state-icon {
+      color: oklab(from var(--tile-icon-color) clamp(0, (0.71 - l) * 1000, 1) 0 0 / clamp(0.8, (0.71 - l) * 1000, 1));
+    }
+    :host(.type-tile) hui-card-features {
+      --feature-color: var(--primary-color);
+    }
+    hui-card-features {
+      --feature-height: 34px;
+      --feature-border-radius: 9px;
+      --feature-button-spacing: 6px;
+    }
+    /* Thermostat: a smaller dial, as in GNOME's own widgets (the dial itself is in adwaita.js) */
+    :host(:is(.type-thermostat, .type-humidifier)) .title { font-size: var(--ha-font-size-m); font-weight: 700; line-height: 24px; padding: 12px 44px 0; }
+    :host(:is(.type-thermostat, .type-humidifier)) .container { width: 100%; }
+    :host(:is(.type-thermostat, .type-humidifier)) .container > * { max-width: 248px !important; padding: 6px 0 0; box-sizing: border-box; }
+    :host(:is(.type-thermostat, .type-humidifier)) hui-card-features { padding: 0 18px 18px; box-sizing: border-box; }
+
+    /* Media: cover, title and round buttons in one row */
+    :host(.type-media-control) .background { left: 12px; top: 12px; width: 58px; height: 58px; border-radius: 9px; overflow: hidden; }
+    :host(.type-media-control) .color-block { background-color: var(--adw-media) !important; }
+    :host(.type-media-control) .color-gradient { display: none; }
+    :host(.type-media-control) .image { width: 100% !important; background-color: var(--adw-media) !important; }
+    :host(.type-media-control) .no-img { width: 100%; background: none !important; }
+    :host(.type-media-control) .no-img::after {
+      content: ""; position: absolute; inset: 14px; background: oklab(from var(--adw-media) clamp(0, (0.71 - l) * 1000, 1) 0 0 / 0.85);
+      mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 3V13.55C11.41 13.21 10.73 13 10 13C7.79 13 6 14.79 6 17S7.79 21 10 21 14 19.21 14 17V7H18V3H12Z'/%3E%3C/svg%3E") center / contain no-repeat;
+    }
+    :host(.type-media-control) .player {
+      color: var(--primary-text-color) !important; padding: 12px !important; height: auto; min-height: 82px;
+      display: grid; grid-template-columns: 58px minmax(0, 1fr) auto auto; grid-template-rows: auto auto; column-gap: 12px; align-content: center; justify-content: stretch;
+    }
+    :host(.type-media-control) .top-info,
+    :host(.type-media-control) .player > div:not(.top-info),
+    :host(.type-media-control) .title-controls { display: contents; }
+    :host(.type-media-control) .media-info { grid-column: 2; grid-row: 1; align-self: end; font-size: 12px; line-height: 16px; color: var(--secondary-text-color); }
+    :host(.type-media-control) hui-marquee { font-size: var(--ha-font-size-m); line-height: 20px; height: 20px; margin: 0; font-weight: 700; color: var(--primary-text-color); }
+    :host(.type-media-control) .icon-name { grid-column: 2; grid-row: 2; align-self: start; min-width: 0; font-size: 12px; line-height: 16px; color: var(--secondary-text-color); }
+    :host(.type-media-control) .icon-name > div { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    :host(.type-media-control) .icon-name ha-state-icon { display: none; }
+    :host(.type-media-control) .player:is(.off, :not(:has(.media-info))) .icon-name { grid-row: 1 / 3; align-self: center; font-size: var(--ha-font-size-m); font-weight: 700; color: var(--primary-text-color); }
+    :host(.type-media-control) .top-info > div:last-child { grid-column: 4; grid-row: 1 / 3; align-self: center; margin-inline: -6px -8px; }
+    :host(.type-media-control) .more-info { position: static; --ha-icon-button-size: 28px; --mdc-icon-size: 18px; color: var(--secondary-text-color); }
+    :host(.type-media-control) .player .controls { grid-column: 3; grid-row: 1 / 3; align-self: center; margin: 0; padding: 0; }
+    :host(.type-media-control) .controls > .start { gap: 3px; }
+    :host(.type-media-control) .controls > .end,
+    :host(.type-media-control) .controls ha-icon-button[action="turn_off"] { display: none; }
+    :host(.type-media-control) .controls ha-icon-button { --ha-icon-button-size: 34px !important; --mdc-icon-size: 20px !important; }
+    :host(.type-media-control) .controls ha-icon-button:is([action="media_play"], [action="media_pause"], [action="media_play_pause"], [action="media_stop"], [action="turn_on"]) {
+      --ha-icon-button-background: color-mix(in srgb, var(--primary-text-color) 10%, transparent); border-radius: 50%;
+    }
+    :host(.type-media-control) ha-slider { --ha-slider-indicator-color: var(--primary-color) !important; grid-column: 1 / -1; grid-row: 3; margin-top: 12px; --track-size: 6px; --ha-slider-track-color: color-mix(in srgb, var(--primary-text-color) 15%, transparent); }
+
+    /* Entities: a boxed list */
+    :host(.type-entities) #states { padding: 0; gap: 0; }
+    :host(.type-entities) #states > div { padding: 5px 12px; min-height: 50px; box-sizing: border-box; display: flex; flex-direction: column; justify-content: center; }
+    :host(.type-entities) #states > div:not(:last-child) { border-bottom: 1px solid var(--adw-row-line); }
+    :host(.type-entities) .card-header { padding: 12px 12px 6px; font-size: var(--ha-font-size-m); font-weight: 700; line-height: 24px; }
+    /* Quick toggles: card_mod: { class: quick } on a tile card */
+    :host(.quick) ha-card {
+      --ha-card-border-radius: 24px;
+      --ha-tile-info-secondary-color: currentColor;
+      --ha-tile-info-primary-color: currentColor;
+      --quick-more: 40px;
+      --quick-position: static;
+      --quick-content: "";
+      height: 100%;
+      max-height: 48px;
+      margin: auto 0;
+      overflow: hidden;
+      box-shadow: none;
+      color: var(--primary-text-color);
+      background: color-mix(in srgb, var(--primary-text-color) 10%, var(--primary-background-color));
+      transition: background 200ms ease-out;
+    }
+    :host(.quick) { --row-height: 48px; display: flex; flex-direction: column; justify-content: center; }
+    :host(.quick) ha-card:hover { background: color-mix(in srgb, var(--primary-text-color) 14%, var(--primary-background-color)); }
+    :host(.quick) ha-card.active { background: var(--primary-color); color: var(--text-primary-color); }
+    :host(.quick) ha-card.active:hover { background: color-mix(in srgb, var(--primary-color) 90%, var(--text-primary-color)); }
+    :host(.quick) ha-card:has(ha-tile-icon[data-state="unavailable"]) { opacity: 0.5; }
+    :host(.quick) ha-tile-icon,
+    :host(.quick) ha-card.active ha-tile-icon,
+    :host(.quick) ha-tile-icon[data-domain="lock"][data-state="locked"] {
+      --tile-icon-color: currentColor;
+      --tile-icon-opacity: 0;
+      --tile-icon-hover-opacity: 0;
+      --tile-icon-size: 20px;
+      position: static;
+      transform: none;
+    }
+    :host(.quick) ha-tile-icon ha-state-icon,
+    :host(.quick) ha-card.active ha-tile-icon ha-state-icon,
+    :host(.quick) ha-tile-icon[data-domain="lock"][data-state="locked"] ha-state-icon { color: inherit; }
+    /* the arrow: what is left of the card once the icon's zone covers the rest */
+    :host(.quick:not(.no-arrow)) ha-card::after {
+      content: "";
+      position: absolute;
+      inset: 0 0 0 auto;
+      width: var(--quick-more);
+      pointer-events: none;
+      background: color-mix(in srgb, currentColor 7%, transparent);
+      box-shadow: inset 1px 0 color-mix(in srgb, currentColor 25%, transparent);
+    }
+    :host(.quick:not(.no-arrow)) ha-card::before {
+      content: "";
+      position: absolute;
+      right: 18px;
+      top: calc(50% - 4px);
+      width: 7px;
+      height: 7px;
+      box-sizing: content-box;
+      border: solid currentColor;
+      border-width: 2px 2px 0 0;
+      transform: rotate(45deg);
+      pointer-events: none;
+      z-index: 1;
+    }
+    :host(.quick.no-arrow) ha-card { --quick-more: 0px; }
+    :host(.quick) ha-tile-info { padding-inline-end: var(--quick-more); }
+  card-mod-badge: |
+    :host(:not(#a)) { --ha-badge-size: 34px; --ha-badge-font-size: var(--ha-font-size-m); }
+  # ---- card-mod: header and sidebar -------------------------------------------
+  # :host(:not(#a)) only raises specificity: Home Assistant's own sheets come later.
+  card-mod-root: |
+    :host(:not(#a)[scrolled]) .header { box-shadow: none; }
+    :host(:not(#a)) .toolbar { padding: 0 7px; }
+    :host(:not(#a)) .main-title { font-size: var(--ha-font-size-m); font-weight: 700; text-align: center; margin: 0; }
+    :host(:not(#a)) ha-tab-group { --ha-tab-indicator-color: transparent; align-self: center; height: 34px; }
+    :host(:not(#a)) ha-tab-group::part(tabs) { justify-content: center; gap: 3px; border: 0; }
+    :host(:not(#a)) ha-tab-group-tab {
+      --ha-tab-group-tab-height: 34px; height: 34px; border: 0; margin: 0;
+      border-radius: 9px; font-weight: 700; opacity: 1; --mdc-icon-size: 18px;
+      transition: background 200ms ease-out;
+    }
+    :host(:not(#a)) ha-tab-group-tab:hover { background: color-mix(in srgb, currentColor 7%, transparent); }
+    :host(:not(#a)) ha-tab-group-tab[aria-selected="true"] { background: color-mix(in srgb, currentColor 10%, transparent); }
+    :host(:not(#a)) ha-tab-group-tab::part(base) { box-sizing: border-box; height: 34px; padding: 0 12px; line-height: 1; }
+    :host(:not(#a)) .edit-mode ha-tab-group-tab { height: 44px; --ha-tab-group-tab-height: 44px; }
+    :host(:not(#a)) .edit-mode ha-tab-group-tab::part(base) { height: 44px; }
+    :host(:not(#a)) .edit-mode ha-tab-group { height: 44px; }
+    /* phones: the views become a bottom bar */
+    :host(:not(#a)) .narrow:not(.edit-mode) ha-tab-group {
+      position: fixed; left: 0; right: 0; bottom: 0; z-index: 5; box-sizing: border-box;
+      height: calc(56px + var(--safe-area-inset-bottom, 0px));
+      padding: 5px 6px calc(6px + var(--safe-area-inset-bottom, 0px));
+      background: var(--app-header-background-color);
+      border-top: 1px solid var(--adw-header-line);
+    }
+    :host(:not(#a)) .narrow:not(.edit-mode) .action-items { margin-inline-start: auto; }
+    :host(:not(#a)) .narrow:not(.edit-mode) ha-tab-group-tab { height: 44px; flex: 1 0 auto; max-width: 120px; text-align: center; --mdc-icon-size: 20px; }
+    :host(:not(#a)) .narrow:not(.edit-mode) ha-tab-group-tab::part(base) { height: 44px; width: 100%; justify-content: center; }
+    :host(:not(#a)) .narrow:not(.edit-mode):has(ha-tab-group) hui-view-container { --view-container-padding-bottom: 56px; }
+  card-mod-sidebar: |
+    :host(:not(#a)) { font-family: var(--ha-font-family-body); border-inline-end: 1px solid var(--adw-sidebar-line); }
+    :host(:not(#a)) .menu { padding: 0 7px; border-bottom-color: transparent; }
+    :host(:not(#a)[expanded]) .title { font-size: var(--ha-font-size-m); font-weight: 700; text-align: center; padding-inline-end: 48px; }
+    :host(:not(#a)) ha-list-item-button { --ha-row-item-min-height: 36px; border-radius: 9px; margin-bottom: 2px; }
+    :host(:not(#a)) ha-list-item-button .item-text { font-weight: 400; }
+    :host(:not(#a)) ha-list-item-button.selected::before { border-radius: 9px; opacity: 0.1; }
+    :host(:not(#a)) ha-icon[slot="start"], :host(:not(#a)) ha-svg-icon[slot="start"] { --mdc-icon-size: 20px; }
+    :host(:not(#a)) .badge { background: none; color: var(--secondary-text-color); font-size: var(--ha-font-size-m); }
+    :host(:not(#a):not([expanded])) .badge { background: var(--primary-color); color: var(--text-primary-color); font-size: 0.65em; }
+  card-mod-top-app-bar-fixed: |
+    :host(:not(#a)) .top-app-bar { background-color: var(--adw-header-bg); }
+    :host(:not(#a)) .title { font-size: var(--ha-font-size-m); font-weight: 700; }
+    :host(:not(#a)) .top-app-bar.scrolled:not(.pane-header) { box-shadow: none; }
