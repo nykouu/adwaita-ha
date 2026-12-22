@@ -35,6 +35,8 @@ Once it is installed:
    **Adwaita**. Leave Flamingo's themes out here if you only want Adwaita.
 3. Reload the page, then choose a theme in your profile.
 
+After an update, restart Home Assistant and reload the page.
+
 There is nothing to add to `configuration.yaml`. If you installed these themes
 by hand before, remove those theme files and the `adwaita.js` line first:
 themes in `configuration.yaml` win over the ones added here.
@@ -59,10 +61,25 @@ card_mod:
   class: quick
 ```
 
-Pressing the pill toggles the device and the arrow opens its dialog. For a pill
-without the arrow, use `class: quick no-arrow`. Devices that Home Assistant does
-not toggle from their icon, such as locks and covers, open their dialog from the
-whole pill; set `icon_tap_action` on the card to change that. Quick toggles are
+- **The pill** toggles the device: lights, switches, fans, media players,
+  thermostats, curtains and blinds, if they can be turned on and off or opened
+  and closed.
+- **The arrow** opens the device's details. For a pill without it, use
+  `class: quick no-arrow`.
+
+Locks, alarms, garage doors, doors and gates open their details from the whole
+pill, so a stray press cannot open them. To let one toggle anyway:
+
+```yaml
+type: tile
+entity: cover.garage_door
+icon_tap_action:
+  action: toggle
+card_mod:
+  class: quick
+```
+
+`icon_tap_action` also sets any other action for the pill. Quick toggles are
 meant for tiles without extra features such as a brightness slider.
 
 ## Accent color
@@ -105,13 +122,13 @@ climate mode feature.
 - `tools/cards.yaml`: the card-mod styles
 - `tools/build.py path/to/flamingo`: writes `custom_components/adwaita/themes/`
   from those styles and Flamingo's palettes
-- `custom_components/adwaita/frontend/adwaita.js`: fonts, the default accent and
-  the parts neither themes nor card-mod can reach
+- `custom_components/adwaita/frontend/adwaita.js`: fonts, the default accent,
+  what quick toggles toggle, and the parts neither themes nor card-mod can reach
 
 Raise `version` in `manifest.json` with every change to the frontend folder:
 it is part of the files' address, so browsers fetch the new ones.
 
-For a release, tag it with the `version` of `manifest.json`, such as `v1.0.0`:
+For a release, tag it with the `version` of `manifest.json`, such as `v1.0.1`:
 the Marketplace shows the tag of the latest GitHub release.
 
 Tested on Home Assistant 2026.12.3 with card-mod 4.2.1 in Chromium.

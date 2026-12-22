@@ -81,6 +81,8 @@
     :host(.type-entities) #states > div { padding: 5px 12px; min-height: 50px; box-sizing: border-box; display: flex; flex-direction: column; justify-content: center; }
     :host(.type-entities) #states > div:not(:last-child) { border-bottom: 1px solid var(--adw-row-line); }
     :host(.type-entities) .card-header { padding: 12px 12px 6px; font-size: var(--ha-font-size-m); font-weight: 700; line-height: 24px; }
+    /* people are round */
+    :host(.type-tile) ha-tile-icon.image[data-domain="person"] { --tile-icon-border-radius: 50%; }
     /* Quick toggles: card_mod: { class: quick } on a tile card */
     :host(.quick) ha-card {
       --ha-card-border-radius: 24px;
@@ -116,6 +118,7 @@
     :host(.quick) ha-tile-icon ha-state-icon,
     :host(.quick) ha-card.active ha-tile-icon ha-state-icon,
     :host(.quick) ha-tile-icon[data-domain="lock"][data-state="locked"] ha-state-icon { color: inherit; }
+    :host(.quick) ha-tile-badge { display: none; }
     /* the arrow: what is left of the card once the icon's zone covers the rest */
     :host(.quick:not(.no-arrow)) ha-card::after {
       content: "";
@@ -183,6 +186,7 @@
     :host(:not(#a)) ha-list-item-button .item-text { font-weight: 400; }
     :host(:not(#a)) ha-list-item-button.selected::before { border-radius: 9px; opacity: 0.1; }
     :host(:not(#a)) ha-icon[slot="start"], :host(:not(#a)) ha-svg-icon[slot="start"] { --mdc-icon-size: 20px; }
+    :host(:not(#a)) ha-icon[slot="start"] { display: inline-flex; justify-content: center; }
     :host(:not(#a)) .badge { background: none; color: var(--secondary-text-color); font-size: var(--ha-font-size-m); }
     :host(:not(#a):not([expanded])) .badge { background: var(--primary-color); color: var(--text-primary-color); font-size: 0.65em; }
   card-mod-top-app-bar-fixed: |

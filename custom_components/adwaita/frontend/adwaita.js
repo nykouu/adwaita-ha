@@ -19,6 +19,7 @@ fonts.textContent =
   "html body{font-family:var(--ha-font-family-body, Roboto, Noto, sans-serif)}";
 document.head.append(fonts);
 
+const ROUND = `:host { --ha-picture-border-radius: 50%; }`;
 const STYLES = {
   // AdwScale: a 6 px trough with a 24 x 18 px knob (the big upright sliders stay)
   "ha-control-slider": `
@@ -79,19 +80,24 @@ const STYLES = {
   "ha-control-button": `
     .button:not(:disabled)::before { background-color: var(--primary-text-color); opacity: .1; }
     .button:not(:disabled):hover::before { opacity: .15; }`,
-  // quick toggles: the icon's press area covers the pill up to the arrow
   // tiles: every icon sits on a circle, also those that cannot be pressed
   "ha-tile-icon": `
     .container:not(.background):not(:has(img))::before {
       content: ""; position: absolute; inset: 0; border-radius: inherit;
       background-color: var(--tile-icon-color); opacity: var(--tile-icon-opacity);
     }
+    /* quick toggles: the icon's press area covers the pill up to the arrow */
     .container { position: var(--quick-position, relative); }
     .container::before { pointer-events: none; }
     .container[role="button"]::after {
       content: var(--quick-content, none); position: absolute;
       inset: 0 var(--quick-more, 0px) 0 0; border-radius: 24px; cursor: pointer;
     }`,
+  // people are round
+  "ha-user-badge": ROUND,
+  "ha-person-badge": ROUND,
+  "ha-entity-marker": ROUND,
+  "ha-badge": ROUND,
   // settings: plain symbols in a boxed list
   "ha-config-navigation-list": `
     ha-list-item-button { border-bottom: 1px solid var(--adw-row-line); }
@@ -144,22 +150,76 @@ const applyAccent = (on, color) => {
   );
 };
 
-const sheets = [];
+let on = false;
+const sheets = new Map();
+const patched = new WeakSet();
+const everyElement = function* (node) {
+  for (const el of node.querySelectorAll("*")) {
+    yield el;
+    if (el.shadowRoot) yield* everyElement(el.shadowRoot);
+  }
+};
+// This file can arrive after the page is drawn: catch up with what is there.
+let queued = false;
+const catchUp = () => {
+  if (queued) return;
+  queued = true;
+  setTimeout(() => {
+    queued = false;
+    for (const el of everyElement(document)) {
+      const sheet = sheets.get(el.localName);
+      const dom = el.shadowRoot;
+      if (sheet && dom && !dom.adoptedStyleSheets.includes(sheet)) dom.adoptedStyleSheets = [...dom.adoptedStyleSheets, sheet];
+      if (on && el.localName === "hui-tile-card" && el._config && !patched.has(el)) el.setConfig(el.parentElement?.config ?? el._config);
+    }
+  });
+};
 for (const [tag, css] of Object.entries(STYLES)) {
   const sheet = new CSSStyleSheet();
   sheet.replaceSync(css === "DIAL" ? DIAL : css);
   sheet.disabled = true;
-  sheets.push(sheet);
+  sheets.set(tag, sheet);
   customElements.whenDefined(tag).then((cls) => {
     if (Array.isArray(cls.elementStyles)) cls.elementStyles.push(sheet);
+    catchUp();
   });
 }
+
+/*
+ * Quick toggles also toggle what Home Assistant's tiles leave to the dialog:
+ * media players, thermostats and covers. Not locks, alarms, garage doors, doors
+ * or gates: those should not open from a stray press.
+ */
+const togglesQuickly = (entityId) => {
+  const state = document.querySelector("home-assistant")?.hass?.states[entityId];
+  const { supported_features: can = 0, device_class: kind } = state?.attributes ?? {};
+  switch (entityId.split(".")[0]) {
+    case "media_player":
+    case "climate":
+      return (can & 384) === 384; // can be turned on and off
+    case "cover":
+      return (can & 3) === 3 && !["garage", "door", "gate"].includes(kind); // can be opened and closed
+    default:
+      return false;
+  }
+};
+customElements.whenDefined("hui-tile-card").then((cls) => {
+  const setConfig = cls.prototype.setConfig;
+  cls.prototype.setConfig = function (config) {
+    patched.add(this);
+    const quick = on && /(^|\s)quick(\s|$)/.test(config?.card_mod?.class ?? "");
+    const add = quick && config.entity && !config.icon_tap_action && togglesQuickly(config.entity);
+    return setConfig.call(this, add ? { ...config, icon_tap_action: { action: "toggle" } } : config);
+  };
+  catchUp();
+});
+
 const root = document.documentElement;
 const update = () => {
   const style = getComputedStyle(root);
-  const on = style.getPropertyValue("--adwaita-theme").trim() === "1";
+  on = style.getPropertyValue("--adwaita-theme").trim() === "1";
   applyAccent(on, style.getPropertyValue("--adw-accent").trim());
-  for (const sheet of sheets) sheet.disabled = !on;
+  for (const sheet of sheets.values()) sheet.disabled = !on;
 };
 update();
 new MutationObserver(update).observe(root, { attributes: true, attributeFilter: ["style"] });
