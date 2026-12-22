@@ -9,9 +9,10 @@ permissions:
   contents: read
 
 jobs:
-  hacs:
+  marketplace:
     runs-on: ubuntu-latest
     steps:
+      # The Marketplace has the catalog, and so the check, of HACS
       - uses: hacs/action@main
         with:
           category: integration
