@@ -11,7 +11,7 @@ from homeassistant.const import EVENT_THEMES_UPDATED
 from homeassistant.core import Event, HomeAssistant, callback
 from homeassistant.loader import async_get_integration
 
-from .const import CONF_FLAMINGO, DOMAIN, FRONTEND, THEMES
+from .const import CONF_FLAMINGO, CONF_ICONS, DOMAIN, FRONTEND, THEMES
 
 # The frontend's own keys. Home Assistant has no API for adding themes.
 FRONTEND_THEMES = "frontend_themes"
@@ -19,12 +19,18 @@ FRONTEND_STORE = "frontend_themes_store"
 FRONTEND_DEFAULTS = ("frontend_default_theme", "frontend_default_dark_theme")
 
 
-def _load_themes(flamingo: bool) -> dict[str, Any]:
+# What the script and the styles look for when GNOME's icons are on
+ICON_VARIABLES = {"adwaita-icons": "1", "adw-header-icon": "20px"}
+
+
+def _load_themes(flamingo: bool, icons: bool) -> dict[str, Any]:
     """Read the theme files."""
     names = ["adwaita.yaml", *(["flamingo.yaml"] if flamingo else [])]
     themes: dict[str, Any] = {}
     for name in names:
         themes |= yaml.safe_load((THEMES / name).read_text(encoding="utf-8"))
+    if icons:
+        themes = {name: {**theme, **ICON_VARIABLES} for name, theme in themes.items()}
     return themes
 
 
@@ -40,7 +46,9 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
         hass.data[DOMAIN] = url
 
     themes = await hass.async_add_executor_job(
-        _load_themes, entry.options.get(CONF_FLAMINGO, True)
+        _load_themes,
+        entry.options.get(CONF_FLAMINGO, True),
+        entry.options.get(CONF_ICONS, True),
     )
 
     # The default themes last seen: the frontend forgets them on a reload, and

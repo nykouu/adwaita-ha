@@ -180,7 +180,7 @@
     :host(:not(#a)) .narrow:not(.edit-mode):has(ha-tab-group) hui-view-container { --view-container-padding-bottom: 56px; }
   card-mod-sidebar: |
     :host(:not(#a)) { font-family: var(--ha-font-family-body); border-inline-end: 1px solid var(--adw-sidebar-line); }
-    :host(:not(#a)) .menu { padding: 0 7px; border-bottom-color: transparent; }
+    :host(:not(#a)) .menu { --mdc-icon-size: var(--adw-header-icon, 24px); padding: 0 7px; border-bottom-color: transparent; }
     :host(:not(#a)[expanded]) .title { font-size: var(--ha-font-size-m); font-weight: 700; text-align: center; padding-inline-end: 48px; }
     :host(:not(#a)) ha-list-item-button { --ha-row-item-min-height: 36px; border-radius: 9px; margin-bottom: 2px; }
     :host(:not(#a)) ha-list-item-button .item-text { font-weight: 400; }

@@ -1,7 +1,7 @@
 # Adwaita for Home Assistant
 
 GNOME's Adwaita look for Home Assistant, in light and dark, with a GNOME quick
-settings style for tile cards. Also brings the 55 palettes of
+settings style for tile cards and GNOME's own icons. Also brings the 55 palettes of
 [Flamingo](https://github.com/nykouu/flamingo) as 34 themes, such as Catppuccin,
 Nord and Gruvbox. Matching light and dark palettes share one theme that follows
 the system setting.
@@ -32,7 +32,7 @@ Once it is installed:
 
 1. Restart Home Assistant if it asks you to.
 2. Go to **Settings › Devices & services › Add integration** and add
-   **Adwaita**. Leave Flamingo's themes out here if you only want Adwaita.
+   **Adwaita**. Here you can leave out Flamingo's themes or GNOME's icons.
 3. Reload the page, then choose a theme in your profile.
 
 After an update, restart Home Assistant and reload the page.
@@ -82,6 +82,18 @@ card_mod:
 `icon_tap_action` also sets any other action for the pill. Quick toggles are
 meant for tiles without extra features such as a brightness slider.
 
+## Icons
+
+About 220 of Home Assistant's icons are drawn as GNOME's: the sidebar, headers,
+settings, media buttons, weather, batteries and more. This needs no change to
+your dashboards, and only happens while one of these themes is selected.
+
+GNOME has no icon for most home devices, such as light bulbs, thermostats and
+curtains, so those stay as they are. So do icons from other icon sets.
+
+To turn this off, go to **Settings › Devices & services › Adwaita**, open its
+options and switch off **Use GNOME's icons**.
+
 ## Accent color
 
 ![Catppuccin Mocha with the Mauve accent](https://raw.githubusercontent.com/nykouu/adwaita-ha/main/docs/catppuccin.png)
@@ -123,12 +135,15 @@ climate mode feature.
 - `tools/build.py path/to/flamingo`: writes `custom_components/adwaita/themes/`
   from those styles and Flamingo's palettes
 - `custom_components/adwaita/frontend/adwaita.js`: fonts, the default accent,
-  what quick toggles toggle, and the parts neither themes nor card-mod can reach
+  what quick toggles toggle, the icon swap, and the parts neither themes nor card-mod can reach
+- `tools/icons.txt`: which icon becomes which
+- `tools/icons.py path/to/adwaita-icon-theme path/to/@mdi/js`: writes
+  `frontend/icons.js` from that list
 
 Raise `version` in `manifest.json` with every change to the frontend folder:
 it is part of the files' address, so browsers fetch the new ones.
 
-For a release, tag it with the `version` of `manifest.json`, such as `v1.0.1`:
+For a release, tag it with the `version` of `manifest.json`, such as `v1.1.0`:
 the Marketplace shows the tag of the latest GitHub release.
 
 Tested on Home Assistant 2026.12.3 with card-mod 4.2.1 in Chromium.
@@ -145,4 +160,7 @@ Tested on Home Assistant 2026.12.3 with card-mod 4.2.1 in Chromium.
 [Everblush](https://github.com/Everblush/everblush) (MIT), through Flamingo; see
 its `CREDITS.md`. Adwaita Sans and Mono are under the SIL Open Font License 1.1
 (`custom_components/adwaita/frontend/FONTS-LICENSE.txt`).
+Icons by the [GNOME Project](https://www.gnome.org), from
+[adwaita-icon-theme](https://gitlab.gnome.org/GNOME/adwaita-icon-theme) (LGPL-3.0
+or CC BY-SA 3.0 US, `custom_components/adwaita/frontend/ICONS-LICENSE.txt`).
 Not affiliated with GNOME or Home Assistant.

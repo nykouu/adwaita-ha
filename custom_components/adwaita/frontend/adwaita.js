@@ -5,6 +5,7 @@
  *    profile > Theme > Custom colors
  *  - styles a few components from the inside (sliders, the thermostat dial,
  *    segmented buttons, the quick toggles' press area, the settings list)
+ *  - draws GNOME's symbolic icons in place of the Material ones it has a match for
  * Everything but the fonts is off unless the selected theme sets `adwaita-theme`.
  */
 const base = new URL(".", import.meta.url).href;
@@ -20,6 +21,7 @@ fonts.textContent =
 document.head.append(fonts);
 
 const ROUND = `:host { --ha-picture-border-radius: 50%; }`;
+const HEADER = (where) => `${where} { --mdc-icon-size: var(--adw-header-icon, 24px); }`;
 const STYLES = {
   // AdwScale: a 6 px trough with a 24 x 18 px knob (the big upright sliders stay)
   "ha-control-slider": `
@@ -98,6 +100,13 @@ const STYLES = {
   "ha-person-badge": ROUND,
   "ha-entity-marker": ROUND,
   "ha-badge": ROUND,
+  // headers: with GNOME's icons on, 20 px boxes give their own 16 px symbols
+  "hui-root": HEADER(".toolbar"),
+  "ha-top-app-bar-fixed": HEADER(".row"),
+  "hass-subpage": HEADER(".toolbar"),
+  "hass-tabs-subpage": HEADER(".toolbar"),
+  "ha-dialog-header": HEADER(".header-navigation-icon, .header-action-items"),
+  "hui-thermostat-card": HEADER(".more-info"),
   // settings: plain symbols in a boxed list
   "ha-config-navigation-list": `
     ha-list-item-button { border-bottom: 1px solid var(--adw-row-line); }
@@ -214,11 +223,36 @@ customElements.whenDefined("hui-tile-card").then((cls) => {
   catchUp();
 });
 
+/*
+ * Icons. Every icon ends up in ha-svg-icon as a Material drawing; that drawing is
+ * the key to GNOME's. Theirs fill a 16 px frame, so they get the margin Material
+ * icons have built in.
+ */
+let icons;
+let iconsOn = false;
+const swapped = (el) => iconsOn && icons && !el.viewBox && !el.secondaryPath && icons.get(el.path);
+customElements.whenDefined("ha-svg-icon").then((cls) => {
+  const render = cls.prototype.render;
+  cls.prototype.render = function () {
+    const icon = swapped(this);
+    if (!icon) return render.call(this);
+    const [path, secondaryPath] = [icon].flat();
+    return render.call({ path, secondaryPath, viewBox: "-2 -2 20 20" });
+  };
+});
+const applyIcons = async (wanted) => {
+  if (wanted === iconsOn) return;
+  iconsOn = wanted;
+  if (wanted && !icons) icons = (await import(`${base}icons.js`)).default;
+  for (const el of everyElement(document)) if (el.localName === "ha-svg-icon") el.requestUpdate?.();
+};
+
 const root = document.documentElement;
 const update = () => {
   const style = getComputedStyle(root);
   on = style.getPropertyValue("--adwaita-theme").trim() === "1";
   applyAccent(on, style.getPropertyValue("--adw-accent").trim());
+  applyIcons(on && style.getPropertyValue("--adwaita-icons").trim() === "1");
   for (const sheet of sheets.values()) sheet.disabled = !on;
 };
 update();
